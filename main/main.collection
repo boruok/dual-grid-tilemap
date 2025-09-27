@@ -1,0 +1,22 @@
+name: "main"
+instances {
+  id: "pointer"
+  prototype: "/main/pointer.go"
+}
+scale_along_z: 0
+embedded_instances {
+  id: "main"
+  data: "components {\n"
+  "  id: \"main\"\n"
+  "  component: \"/main/main.script\"\n"
+  "}\n"
+  "components {\n"
+  "  id: \"tilemap\"\n"
+  "  component: \"/main/tilemap.tilemap\"\n"
+  "  position {\n"
+  "    x: 12.0\n"
+  "    y: 12.0\n"
+  "  }\n"
+  "}\n"
+  ""
+}

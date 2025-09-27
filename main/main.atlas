@@ -1,0 +1,7 @@
+images {
+  image: "/assets/tileset.png"
+}
+images {
+  image: "/assets/pointer.png"
+}
+extrude_borders: 2

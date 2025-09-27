@@ -1,0 +1,62 @@
+local grid = require("modules.grid")
+local id_layer = "layer1"
+local id_tilemap = "#tilemap"
+
+local function load_json(path)
+	local data, error = sys.load_resource(path)
+	if data and not error then
+		return json.decode(data)
+	end
+end
+
+local function get_tile_bitmask(x, y)
+	return 1 + grid.get(x, y) + 2 * grid.get(x, y-1) + 4 * grid.get(x-1, y-1) + 8 * grid.get(x-1, y)
+end
+
+local function autotile(x, y, base)
+	if not grid.has(x, y) then
+		return
+	end
+
+	grid.set(x, y, 1)
+	
+	for i = 0, 1 do
+		for j = 0, 1 do
+			local tx, ty = x + j, y + i
+			local mask = get_tile_bitmask(tx, ty)
+			tilemap.set_tile(id_tilemap, id_layer, tx, ty, base + mask)
+		end
+	end
+end
+
+function init(self)
+	local data = load_json("/data/map.tmj")
+	local map_w, map_h = data.width, data.height
+
+	grid.init(1, 1, map_w, map_h)
+
+	-- clear tiles
+	for y=1, map_h+1 do
+		for x=1, map_w+1 do
+			tilemap.set_tile(id_tilemap, id_layer, x, y, 0)
+		end
+	end
+	
+	-- load tiles
+	for _, layer in ipairs(data.layers) do
+		if layer.type == "tilelayer" then
+			for y=1, map_h do
+				for x=1, map_w do
+					local tile = layer.data[x + map_w * y - map_h]
+
+					if tile ~= 0 then
+						local inv_y = 1 + map_h - y
+						local offset = (tile / 16 - 1) * 16
+						tilemap.set_tile(id_tilemap, id_layer, x, inv_y, tile)
+						autotile(x, inv_y, offset)
+					end
+				end
+			end
+		end
+	end
+end

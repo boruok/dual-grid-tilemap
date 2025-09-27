@@ -1,0 +1,11 @@
+function init(self)
+	msg.post(".", "acquire_input_focus")
+end
+
+function on_input(self, action_id, action)
+	if action_id == nil then
+		local x = math.floor((action.screen_x / 24)) * 24
+		local y = math.floor((action.screen_y / 24)) * 24
+		go.set_position(vmath.vector3(x, y, 1))
+	end
+end
